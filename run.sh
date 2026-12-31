@@ -7,7 +7,8 @@
 #
 # Choose interpreters with AWKS (names separated by spaces), and override any
 # command with its variable, for example:
-#   AWKS="mawk hawk" HAWK_CMD=~/bin/hawk ./run.sh
+#   AWKS="mawk hawkr" HAWKR_CMD=~/bin/hawkr ./run.sh
+# The old names hawk and HAWK_CMD still work as aliases.
 # Interpreters that are not installed are skipped. The exit status is non-zero
 # if any interpreter that ran gave a wrong result or failed.
 set -uo pipefail
@@ -27,19 +28,27 @@ if [[ -z "${PYAWK_CMD:-}" ]]; then
     if [[ -n "${PYAWK_DIR:-}" ]]; then PYAWK_CMD="env PYTHONPATH=$PYAWK_DIR python3 -m pyawk"
     else PYAWK_CMD=pyawk; fi
 fi
-HAWK_CMD=${HAWK_CMD:-hawk}
+# hawkr was formerly called hawk. HAWKR_CMD wins if both variables are set.
+# With no command given, look up hawkr, then fall back to an installed hawk.
+if [[ -n "${HAWKR_CMD:-}" ]]; then
+    :
+elif [[ -n "${HAWK_CMD:-}" ]]; then
+    HAWKR_CMD=$HAWK_CMD
+else
+    HAWKR_CMD=$(first_on_path hawkr hawk)
+fi
 MAWK_CMD=${MAWK_CMD:-mawk}
 GAWK_CMD=${GAWK_CMD:-gawk}
 GAWK_POSIX_CMD=${GAWK_POSIX_CMD:-$GAWK_CMD --posix}
 ONETRUE_CMD=${ONETRUE_CMD:-$(first_on_path original-awk onetrue-awk bwk-awk nawk)}
 BUSYBOX_CMD=${BUSYBOX_CMD:-busybox awk}
-AWKS=${AWKS:-pyawk hawk mawk gawk gawk-posix onetrue busybox}
+AWKS=${AWKS:-pyawk hawkr mawk gawk gawk-posix onetrue busybox}
 RUNS=${RUNS:-3}
 
 command_for() {
     case $1 in
         pyawk) echo "$PYAWK_CMD" ;;
-        hawk) echo "$HAWK_CMD" ;;
+        hawkr|hawk) echo "$HAWKR_CMD" ;;
         mawk) echo "$MAWK_CMD" ;;
         gawk) echo "$GAWK_CMD" ;;
         gawk-posix) echo "$GAWK_POSIX_CMD" ;;

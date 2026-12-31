@@ -15,9 +15,9 @@ Every interpreter must produce exactly the expected output, byte for byte. The
 test also records how long each one takes.
 
 It was written to check two new awk implementations, [pyawk](https://github.com/spacefilm900/pyawk)
-(Python) and [hawk](https://github.com/spacefilm900/hawk) (Rust), against established
-awks. These are mawk, GNU awk (gawk, also with `--posix`), the One True AWK
-(onetrue-awk, the BWK awk) and BusyBox awk.
+(Python) and [hawkr](https://github.com/spacefilm900/hawkr) (Rust; formerly called
+hawk), against established awks. These are mawk, GNU awk (gawk, also with
+`--posix`), the One True AWK (onetrue-awk, the BWK awk) and BusyBox awk.
 
 ## How to run it
 
@@ -34,24 +34,27 @@ awks. These are mawk, GNU awk (gawk, also with `--posix`), the One True AWK
 
 **Choosing interpreters.** Set `AWKS` to the names to run:
 
-`pyawk hawk mawk gawk gawk-posix onetrue busybox`
+`pyawk hawkr mawk gawk gawk-posix onetrue busybox`
+
+The old name `hawk` is still accepted as an alias for `hawkr`.
 
 **Changing a command.** Override it with its variable:
 
 ```sh
-AWKS="mawk hawk" HAWK_CMD=$HOME/src/hawk/target/release/hawk ./run.sh
+AWKS="mawk hawkr" HAWKR_CMD=$HOME/src/hawkr/target/release/hawkr ./run.sh
 ```
 
-The variables are `PYAWK_CMD` (or just `PYAWK_DIR`), `HAWK_CMD`, `MAWK_CMD`,
-`GAWK_CMD`, `GAWK_POSIX_CMD`, `ONETRUE_CMD` and `BUSYBOX_CMD`. `RUNS` sets the
-number of timed runs; the default is 3.
+The variables are `PYAWK_CMD` (or just `PYAWK_DIR`), `HAWKR_CMD`, `MAWK_CMD`,
+`GAWK_CMD`, `GAWK_POSIX_CMD`, `ONETRUE_CMD` and `BUSYBOX_CMD`. `HAWK_CMD` is
+still accepted as an alias for `HAWKR_CMD`; if both are set, `HAWKR_CMD` wins.
+`RUNS` sets the number of timed runs; the default is 3.
 
 By default each interpreter is looked up on `PATH` under its usual name:
 
 | Name | Default command |
 |---|---|
 | pyawk | `pyawk` (the installed launcher), or `env PYTHONPATH=$PYAWK_DIR python3 -m pyawk` when `PYAWK_DIR` is set |
-| hawk | `hawk` |
+| hawkr | `hawkr`, or `hawk` if `hawkr` is not on `PATH` |
 | mawk | `mawk` |
 | gawk | `gawk` |
 | gawk-posix | `$GAWK_CMD --posix` |
@@ -140,7 +143,7 @@ These outputs were computed independently in Python and also match
 
   This is a quirk of wc, not of any awk.
 - **mawk and BusyBox count bytes even under UTF-8.** In a UTF-8 locale,
-  multibyte-aware awks (pyawk, hawk, gawk and onetrue-awk) count characters
+  multibyte-aware awks (pyawk, hawkr, gawk and onetrue-awk) count characters
   with `length`, giving 5,359,350 for the body. mawk 1.3.4 and BusyBox awk
   1.35.0 still count bytes (5,422,627). All the other results are the same.
   That is why the test runs under `LC_ALL=C`, where every awk counts bytes. The
